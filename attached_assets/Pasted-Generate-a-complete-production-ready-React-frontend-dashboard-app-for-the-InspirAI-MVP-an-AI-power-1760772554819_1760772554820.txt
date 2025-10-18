@@ -1,0 +1,113 @@
+Generate a complete, production-ready React frontend dashboard app for the InspirAI MVP, an AI-powered idea channelizer for young entrepreneurs. Users submit raw AI business ideas (e.g., edtech tools) via a Tally form, which triggers an n8n backend pipeline: Groq refines the problem statement and solution, Perplexity analyzes trends/competitors/niches, and results are stored in Supabase. After submission, Tally redirects to this dashboard, which fetches and displays the user's results by email query param for quick visualization and inspiration.
+
+**Project Context:**
+- InspirAI targets 20-year-old AI builders like Sivaprakash, focusing on no-code automation (n8n, Tally) and full-stack (React/Supabase) for rapid MVP iteration.
+- Current focus: A single-entry dashboard for the 'Education & Learning' domain, visualizing an AI adaptive study planner idea.
+- Integration: Fetches from Supabase table 'ideas' (rows match the JSON structure below). URL: /results?email=<user@email.com>.
+- Goals: Clean, readable UI to showcase refined outputs without clutter; responsive for mobile/desktop; fallback to sample data if no Supabase.
+
+**Tech Stack and Setup (Replit-Compatible):**
+- React 18 with Vite as bundler (creates vite.config.js, package.json with vite, react, react-dom).
+- Supabase client: @supabase/supabase-js v2 (import and init with env vars SUPABASE_URL and SUPABASE_ANON_KEY; instruct user to add .env file).
+- Styling: Tailwind CSS (via PostCSS; include tailwind.config.js with content paths for src/).
+- Routing: React Router DOM v6 for /results route.
+- Other: No extra deps; use useState/useEffect for fetching, URLSearchParams for query params.
+- Replit Instructions: App runs on port 5173; include README.md with: 1) npm install, 2) Add .env with Supabase creds, 3) npm run dev, 4) Test with sample URL like http://localhost:5173/results?email=asivaprakash23@gmail.com.
+
+**Sample Data Structure (hardcode as const sampleData in App.jsx for fallback; use exact JSON):**
+[
+  {
+    "id": "233289fd-b2ac-4e74-bdc7-86f5c6f0e669",
+    "created_at": "2025-10-18T06:47:30.74321+00:00",
+    "email": "asivaprakash23@gmail.com",
+    "domain": "Education & Learning",
+    "motivation": "I want to solve this problem because students often struggle to stay consistent or balance multiple subjects effectively.",
+    "raw_idea": "An AI-powered study planner that analyzes your syllabus, calendar, and energy levels to build a personalized daily plan. It adjusts automatically if you skip a session or fall behind. Includes “focus mode” timers and small dopamine-boosting rewards when you complete study goals.",
+    "confidence": 8,
+    "consent": true,
+    "attachments": null,
+    "Groq_PS_output": {
+      "title": "AI-Powered Adaptive Study Planner",
+      "refined_idea": "An AI-driven planner that creates and adjusts daily study schedules based on syllabus, calendar, and energy levels, with focus timers and reward incentives.",
+      "confidence_reason": "The idea directly addresses a well‑known student pain point, uses feasible AI scheduling and behavior‑nudging techniques, and fits within existing edtech trends, supporting a confidence score of 8.",
+      "problem_statement": "Students struggle to maintain consistent study habits and balance multiple subjects, leading to procrastination and inefficiency.",
+      "proposed_solution": "A personalized AI planner that integrates syllabus data, calendar events, and self-reported energy to generate adaptive daily plans, auto‑re‑schedule missed sessions, and boost motivation with focus mode timers and micro‑rewards."
+    },
+    "Groq_PS_raw": "{...}", // Ignore raw fields in UI; parse clean from Groq_PS_output
+    "Perplexity_trend_output": {
+      "trends": [
+        "Trend1: Deep personalization—AI tools now adapt not just to academic needs but also to student energy, mood, and engagement patterns.",
+        "Trend2: Seamless integration—SOTA tools are embedding directly into existing platforms (e.g., Google Workspace, LMS), reducing friction and boosting adoption.",
+        "Trend3: Real-time analytics—Platforms provide instant feedback and intervention triggers for both students and educators, supporting proactive adjustments.",
+        "Trend4: Gamification and micro-rewards—Motivational features like focus timers, badges, and streaks are increasingly used to drive consistency.",
+        "Trend5: Low-code/no-code customization—Teachers and students can now build or tailor AI experiences without technical expertise, opening new niches for young developers."
+      ],
+      "analysis": {
+        "Engageli": {
+          "cons": ["Con1: Primarily designed for higher education and live sessions.", "Con2: Integration with non-Engageli platforms may be limited."],
+          "pros": ["Pro1: Real-time engagement tracking and adaptive interventions boost consistency.", "Pro2: AI-generated summaries and feedback support missed session recovery.", "Pro3: Scalable for large, diverse cohorts."],
+          "opportunity": "Young builders can create lightweight, Engageli-inspired engagement analytics for smaller or low-resource study groups."
+        },
+        "SchoolAI": {
+          "cons": ["Con1: Focused on K12, less tailored for higher education or self-directed learners.", "Con2: May require teacher setup for full functionality."],
+          "pros": ["Pro1: Customizable AI experiences for teachers and students.", "Pro2: Real-time monitoring and adaptive feedback.", "Pro3: No student accounts required, easing privacy concerns."],
+          "opportunity": "Young developers can create plug-and-play adaptive modules for after-school or peer-led study groups."
+        },
+        "MagicSchool.ai": {
+          "cons": ["Con1: Less focus on ongoing motivation or habit tracking.", "Con2: May not integrate deeply with calendars or energy tracking."],
+          "pros": ["Pro1: Instant task breakdown and resource generation.", "Pro2: Multilingual and accessible for diverse learners.", "Pro3: Supports differentiated instruction and scaffolding."],
+          "opportunity": "Builders can extend MagicSchool.ai’s task decomposition with adaptive scheduling and personalized micro-rewards."
+        },
+        "Pi (Personal AI Companion)": {
+          "cons": ["Con1: Lacks deep integration with academic data sources.", "Con2: Motivation features may be generic."],
+          "pros": ["Pro1: Always-on, conversational support for planning and motivation.", "Pro2: Adapts to user-reported energy and mood.", "Pro3: Low-friction, accessible via text or voice."],
+          "opportunity": "Young developers can build specialized Pi-like companions that sync with academic calendars and offer context-aware, culturally relevant rewards."
+        },
+        "Google Gemini for Education": {
+          "cons": ["Con1: Deepest features require Google ecosystem lock-in.", "Con2: Customization beyond templates may be limited."],
+          "pros": ["Pro1: Seamless integration with widely used Google tools.", "Pro2: Strong privacy and admin controls.", "Pro3: Free for most users, lowering barriers to entry."],
+          "opportunity": "Developers can build add-ons or bridges to extend Gemini’s adaptive planning to non-Google platforms or specialized student needs."
+        }
+      },
+      "niche_identification": [
+        "Niche1: Build a cross-platform AI planner that unifies syllabus, calendar, and energy data from multiple sources, with offline-first capabilities for low-resource settings.",
+        "Niche2: Develop a plug-in for existing LMS or calendar apps that adds adaptive micro-rewards and focus timers tailored to individual motivation drivers.",
+        "Niche3: Create a lightweight, privacy-first engagement analytics tool for peer study groups or after-school programs, inspired by Engageli but open-source.",
+        "Niche4: Prototype a conversational AI companion that integrates academic planning with well-being tracking (energy, mood, social check-ins) for holistic support.",
+        "Niche5: Design a no-code builder for teachers and students to create custom adaptive study workflows, lowering the barrier for non-technical users.",
+        "Niche6: Launch a culturally adaptive gamification layer that personalizes rewards and motivation strategies based on student background and preferences."
+      ]
+    },
+    "visualization_code": null,
+    "Perplexity_trend_output_raw": "{...}", // Ignore raw; use parsed trends/analysis
+    "search_citations": [
+      "https://www.engageli.com/blog/ai-in-education-statistics",
+      "https://today.uconn.edu/2025/07/ai-in-k-12-education-partners-in-progress-not-replacements/",
+      "https://ditchthattextbook.com/ai-tools/",
+      "https://360learning.com/blog/ai-learning-platforms/",
+      "https://pce.sandiego.edu/ai-tools-for-teachers/",
+      "https://schoolai.com",
+      "https://blog.workday.com/en-us/ai-in-the-classroom-personalized-learning-and-the-future-of-education.html",
+      "https://www.cengagegroup.com/news/perspectives/2025/ais-impact-on-education-in-2025/",
+      "https://www.ed.gov/sites/ed/files/documents/ai-report/ai-report.pdf",
+      "https://www.eklavvya.com/blog/ai-edtech-tools/"
+    ]
+  }
+]
+
+**UI Layout and Structure (Coherent Flow):**
+- **Header:** Centered div with title 'InspirAI Dashboard', subtitle 'Your Refined Idea: AI-Powered Adaptive Study Planner', badges (Domain, Confidence 8/10 green pill, Date formatted 'October 18, 2025'), Motivation as italic quote.
+- **Idea Card:** Single card (border, shadow): Raw Idea (gray box, 'Original Submission'), Title h2, Refined Idea (blue box), Problem Statement (red italic, 'The Challenge'), Proposed Solution (bullets), Confidence Reason (small note).
+- **Trends Section:** h2 'EdTech Trends', ul with 5 bullets (two-column grid desktop, full mobile).
+- **Competitors Section:** h2 'Competitor Analysis', 5 accordion cards (use state for toggle; e.g., <details> or custom). Each: h3 tool name, ul pros (green), ul cons (red), p opportunity (blue bg).
+- **Niches Section:** h2 'Opportunities for You', ol or cards for 6 niches (bold prefix like 'Niche1:', short actionable text).
+- **Footer:** 'Powered by Groq & Perplexity', ul of clickable citation links.
+
+**Design and Behaviors:**
+- Clean: White bg, blue (#3B82F6) accents, 16px font (Inter via Google Fonts if possible), max-w-6xl mx-auto, padding 1-2rem.
+- Responsive: Flex/grid, mobile stack.
+- Fetch: In /results, get email from URL, supabase.from('ideas').select('*').eq('email', email).single(); use data or sampleData.
+- Loading/Error: Spinner div, error msg.
+- Accessibility: Semantic tags, hover focus.
+- Output Files: App.jsx (main logic), main.jsx, index.html, package.json, vite.config.js, tailwind.config.js, postcss.config.js, .gitignore, README.md (full setup guide).
+- Ensure error-free, runs in Replit: Test with sampleData hardcoded if needed.
